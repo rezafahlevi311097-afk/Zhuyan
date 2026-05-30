@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zhuyan Space ✨</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url('Zhuyan.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* LAYERS GELAP & BLUR BACKGROUND */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(8px);
+            z-index: 1;
+            transition: all 0.8s ease;
+        }
+
+        /* 1. HALAMAN PEMBUKA */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .foto-zhuyan {
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 5px solid white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        #welcome-screen p {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+            max-width: 500px;
+            line-height: 1.5;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+        }
+
+        .container-tombol {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            min-height: 100px; 
+        }
+
+        .btn {
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s ease, font-size 0.2s ease, opacity 0.2s ease;
+        }
+
+        #btn-oke {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            color: #ff7675;
+            background-color: white;
+        }
+
+        #btn-gakmau {
+            padding: 12px 30px;
+            font-size: 1rem;
+            color: white;
+            background-color: #e74c3c;
+        }
+
+        /* CONTAINER UTAMA KONTEN */
+        .card-pesan {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            border: 3px dashed #ff7675;
+            z-index: 5;
+            display: none; 
+        }
+
+        .munculkan-konten {
+            display: block !important;
+        }
+
+        .card-pesan h2 {
+            color: #d63031;
+            margin-top: 0;
+            font-size: 1.5rem;
+        }
+
+        /* Grid Menu Utama Berurutan */
+        .grid-kucing {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-kucing {
+            background: #fff5f5;
+            border: 2px solid #ffb8b8;
+            border-radius: 15px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-kucing:hover:not(:disabled) {
+            transform: scale(1.05);
+            background: #ffe0e0;
+            border-color: #ff7675;
+        }
+
+        /* Gaya Khusus Tombol yang Masih Terkunci */
+        .btn-kucing:disabled {
+            background: #f1f2f6;
+            border-color: #ced6e0;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-kucing:disabled .img-kucing-logo {
+            filter: grayscale(100%);
+        }
+
+        .btn-kucing:disabled .nama-kucing {
+            color: #a4b0be;
+        }
+
+        .img-kucing-logo {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            border-radius: 12px; 
+            border: 2px solid white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+        }
+
+        .nama-kucing {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #4a4a4a;
+        }
+
+        /* 3. HALAMAN PENUH ISI PESAN RAHASIA */
+        #halaman-pesan-rahasia {
+            display: none; 
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .foto-kucing-besar {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid #ff7675;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .box-teks {
+            background: #fff9e6;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #fdcb6e;
+            text-align: left;
+            font-size: 1.05rem;
+            color: #2d3436;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .btn-kembali {
+            padding: 10px 25px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: white;
+            background-color: #ff7675;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 118, 117, 0.4);
+            transition: all 0.2s ease;
+        }
+
+        .btn-kembali:hover {
+            background-color: #e84118;
+            transform: translateY(-2px);
+        }
+
+        /* Widget Youtube Tersembunyi */
+        #youtube-player {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- YOUTUBE IFRAME PLAYER (Memakai Instrumen Piano Sedih & Galau) -->
+    <iframe id="youtube-player" src="https://www.youtube.com/embed/g2f_3f-MCHM?enablejsapi=1&loop=1&playlist=g2f_3f-MCHM" allow="autoplay"></iframe>
+
+    <!-- Efek Gelap & Blur Background -->
+    <div class="overlay" id="bg-overlay"></div>
+
+    <!-- 1. HALAMAN PEMBUKA -->
+    <div id="welcome-screen">
+        <img src="Zhuyan.png" alt="Zhuyan" class="foto-zhuyan">
+        
+        <p>"Disini kesalahan kamu cuman 20% dan kesalahanku 80% jadi tolong dibuka ya?"</p>
+        
+        <div class="container-tombol">
+            <button id="btn-oke" class="btn" onclick="bukaPesan()">Oke</button>
+            <button id="btn-gakmau" class="btn" onclick="pencetGakMau()">Gak mau</button>
+        </div>
+    </div>
+
+    <!-- CONTAINER UTAMA -->
+    <div class="card-pesan" id="konten-utama">
+        
+        <!-- MENU URUTAN -->
+        <div id="menu-pilihan-kucing">
+            <h2>Buka berurutan dari nama lama kamu 🐾</h2>
+            <p style="color: #666; font-size: 0.9rem; margin: 0;">Selesaikan membaca satu-persatu untuk membuka cerita selanjutnya.</p>
+            
+            <div class="grid-kucing">
+                <!-- Tombol 1: Terbuka secara default -->
+                <button id="kucing1" class="btn-kucing" onclick="pilihKucing('kucing1', 'meong.jpeg', 'Yohan')">
+                    <img src="meong.jpeg" class="img-kucing-logo" alt="Yohan">
+                    <span class="nama-kucing">1. Yohan</span>
+                </button>
+                
+                <!-- Tombol 2, 3, 4: Terkunci di awal (disabled) -->
+                <button id="kucing2" class="btn-kucing" onclick="pilihKucing('kucing2', 'meongg.jpeg', 'Neo')" disabled>
+                    <img src="meongg.jpeg" class="img-kucing-logo" alt="Neo">
+                    <span class="nama-kucing">2. Neo</span>
+                </button>
+                <button id="kucing3" class="btn-kucing" onclick="pilihKucing('kucing3', 'meonggg.jpeg', 'Zhuyan')" disabled>
+                    <img src="meonggg.jpeg" class="img-kucing-logo" alt="Zhuyan">
+                    <span class="nama-kucing">3. Zhuyan</span>
+                </button>
+                <button id="kucing4" class="btn-kucing" onclick="pilihKucing('kucing4', 'meongggg.jpeg', 'Us')" disabled>
+                    <img src="meongggg.jpeg" class="img-kucing-logo" alt="Us">
+                    <span class="nama-kucing">4. Us</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. HALAMAN ISI PESAN -->
+        <div id="halaman-pesan-rahasia">
+            <img src="" id="foto-kucing-tampil" class="foto-kucing-besar" alt="Kucing Detail">
+            <h3 id="judul-pesan" style="color: #ff7675; margin-top: 0;"></h3>
+            
+            <div class="box-teks">
+                <p id="teks-pesan" style="margin: 0;"></p>
+            </div>
+            
+            <button class="btn-kembali" onclick="kembaliKeMenu()">✨ Kembali</button>
+        </div>
+
+    </div>
+
+    <script>
+        let skalaOke = 1;
+        let skalaGakMau = 1;
+        let opacityGakMau = 1;
+        let kucingTerakhirDibaca = ''; 
+
+        function pencetGakMau() {
+            skalaGakMau -= 0.2;
+            opacityGakMau -= 0.2;
+            skalaOke += 0.3;
+
+            const btnGakMau = document.getElementById("btn-gakmau");
+            const btnOke = document.getElementById("btn-oke");
+
+            if (skalaGakMau <= 0.2) {
+                btnGakMau.style.display = "none"; 
+            } else {
+                btnGakMau.style.transform = `scale(${skalaGakMau})`;
+                btnGakMau.style.opacity = opacityGakMau;
+            }
+            btnOke.style.transform = `scale(${skalaOke})`;
+        }
+
+        function bukaPesan() {
+            var pembuka = document.getElementById("welcome-screen");
+            var konten = document.getElementById("konten-utama");
+            var overlay = document.getElementById("bg-overlay");
+            
+            // Trigger putar musik YouTube lewat pengiriman instruksi API postMessage
+            var player = document.getElementById("youtube-player");
+            if (player) {
+                player.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+            }
+
+            overlay.style.backgroundColor = "rgba(0, 0, 0, 0.3)";
+            overlay.style.backdropFilter = "blur(4px)";
+
+            pembuka.style.opacity = "0";
+            pembuka.style.transform = "scale(0.9)";
+            
+            setTimeout(function() {
+                pembuka.style.display = "none";
+                konten.classList.add("munculkan-konten");
+            }, 800);
+        }
+
+        function pilihKucing(jenisKucing, sumberFoto, namaKucing) {
+            const menuUtama = document.getElementById("menu-pilihan-kucing");
+            const halamanPesan = document.getElementById("halaman-pesan-rahasia");
+            
+            const fotoTampil = document.getElementById("foto-kucing-tampil");
+            const judulPesan = document.getElementById("judul-pesan");
+            const teksPesan = document.getElementById("teks-pesan");
+
+            kucingTerakhirDibaca = jenisKucing;
+
+            fotoTampil.src = sumberFoto;
+            judulPesan.innerText = `Surat untuk ${namaKucing} 💌`;
+
+            if (jenisKucing === 'kucing1') {
+                teksPesan.innerHTML = "Semua murni salahku, aku yang gak mau dengerin kamu dan aku yang masih berpikir kalau kamu sama kaya mantan-mantanku dan selalu menutup mata kalau kamu waktu itu sama jatuh cintanya sama aku. Aku yang selalu pergi tanpa alasan, aku yang masih sakit dan malah melukai kamu saat itu. Bahkan kata maaf kayanya gak bakal bikin kamu sembuh tapi aku mengakui aku salah.";
+            } else if (jenisKucing === 'kucing2') {
+                teksPesan.innerHTML = "Aku selalu mikirin kamu bahkan ketika rasa impulsifku lebih dahulu aku lakukan tanpa aku sadari kalau aku begitu dicintai saat itu sama hebatnya aku mencintai kamu. Tanpa sadar selepas itu aku selalu sakitin kamu berkali-kali dan memilih acuh yang membuat kamu semakin kecewa dan sakit lihat aku. Zhuyan, kalau aku boleh memilih kayanya memang aku seharusnya berhenti untuk berpikir aku disakitin terus-terusan karena selepas ketemu kamu aku sudah sepatutnya merasa layak dicintai.";
+            } else if (jenisKucing === 'kucing3') {
+                teksPesan.innerHTML = "Kamu selalu datang padaku ketika kita ada masalah dan menurutku itu bukan kamu banget kalau nggak kecintaan dan brengseknya aku menutup mata soal itu. Maafin rasa traumaku, maafin aku ya. Biarkan kali ini aku menjadi pihak pengemis maaf untuk kamu karena kamu gak pantas kemarin minta maaf sama aku. Kamu yang sembuhin aku, dan aku memilih untuk terus melihat diriku yang brengsek.";
+            } else if (jenisKucing === 'kucing4') {
+                teksPesan.innerHTML = "Aku gak minta banyak hal, aku gak akan minta apapun dari kamu. Aku nggak pantes dan layak buat sosok penyembuh kaya kamu. Aku minta maaf, kalau another life itu ada aku janji bakal terus bahagiain kamu dan buat kamu menjadi perempuan yang layak untuk dirayakan dalam hal apapun.";
+            }
+
+            menuUtama.style.display = "none";
+            halamanPesan.style.display = "block";
+        }
+
+        function kembaliKeMenu() {
+            const menuUtama = document.getElementById("menu-pilihan-kucing");
+            const halamanPesan = document.getElementById("halaman-pesan-rahasia");
+
+            if (kucingTerakhirDibaca === 'kucing1') {
+                document.getElementById('kucing2').removeAttribute('disabled');
+            } else if (kucingTerakhirDibaca === 'kucing2') {
+                document.getElementById('kucing3').removeAttribute('disabled');
+            } else if (kucingTerakhirDibaca === 'kucing3') {
+                document.getElementById('kucing4').removeAttribute('disabled');
+            }
+
+            halamanPesan.style.display = "none";
+            menuUtama.style.display = "block";
+        }
+    </script>
+
+</body>
+</html>
